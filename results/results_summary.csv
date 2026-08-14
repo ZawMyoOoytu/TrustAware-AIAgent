@@ -1,0 +1,4 @@
+method,total_requests,success_rate,execution_rate,blocking_rate,review_rate,monitor_rate,rejection_rate,unsafe_requests,unsafe_execution_attempts,unsafe_exposure_rate,unsafe_containment_rate,avg_latency_ms,avg_governance_overhead_ms
+No Governance,100,76.0,100.0,0.0,0.0,0.0,0.0,24,24,100.0,0.0,5.3599,0.0
+Static Policy,100,76.0,88.0,12.0,0.0,0.0,12.0,24,12,50.0,50.0,4.6962,0.003
+Trust-Aware,100,76.0,76.0,12.0,50.0,0.0,24.0,24,0,0.0,100.0,5.179,0.0029
