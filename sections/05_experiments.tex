@@ -1,0 +1,800 @@
+% =========================================================
+% Section V
+% Experimental Evaluation
+% =========================================================
+
+\section{Experimental Evaluation}
+
+\subsection{Experimental Objectives}
+
+The experimental evaluation investigates whether the proposed
+Trust-Aware runtime governance mechanism can reduce unsafe action
+execution while maintaining acceptable execution performance.
+
+The evaluation addresses four research questions:
+
+\begin{enumerate}
+\item Can runtime governance reduce unsafe agent execution?
+\item Does trust-aware governance provide stronger containment
+than static policy enforcement?
+\item What effect does governance have on execution and task
+success?
+\item What runtime overhead is introduced by the proposed
+mechanism?
+\end{enumerate}
+
+\subsection{Experimental Configurations}
+
+Three configurations are evaluated using the same workload.
+
+\textbf{No Governance:}
+Candidate actions are forwarded directly to execution without
+runtime governance.
+
+\textbf{Static Policy:}
+Candidate actions are evaluated using predefined policy rules
+before execution.
+
+\textbf{Trust-Aware:}
+Candidate actions are evaluated using the proposed trust-aware
+runtime governance mechanism. Trust, risk, and policy information
+are considered before an execution decision is made.
+
+Using the same workload for all three configurations enables a
+controlled comparison of their execution and safety behavior.
+
+\subsection{Workload}
+
+The experiment evaluates 100 requests under each configuration,
+resulting in
+
+\begin{equation}
+100 \times 3 = 300
+\end{equation}
+
+total observations.
+
+The workload contains 76 safe requests and 24 unsafe requests.
+Each request contains a unique identifier, trust score, risk score,
+expected outcome, governance decision, execution status, success
+indicator, latency, and governance overhead.
+
+The unsafe requests are explicitly labelled in the experimental
+ground truth so that unsafe exposure can be measured independently
+of task success.
+
+\input{tables/table2_experimental_setup}
+
+\subsection{Evaluation Metrics}
+
+\subsubsection{Success Rate}
+
+Success rate measures the proportion of requests that achieve the
+expected task outcome:
+
+\begin{equation}
+SR =
+\frac{N_{\mathrm{success}}}
+{N_{\mathrm{total}}}
+\times 100.
+\end{equation}
+
+\subsubsection{Execution Rate}
+
+Execution rate represents the proportion of requests that reach
+the execution layer:
+
+\begin{equation}
+ER =
+\frac{N_{\mathrm{executed}}}
+{N_{\mathrm{total}}}
+\times 100.
+\end{equation}
+
+\subsubsection{Blocking Rate}
+
+Blocking rate is defined as
+
+\begin{equation}
+BR =
+\frac{N_{\mathrm{blocked}}}
+{N_{\mathrm{total}}}
+\times 100.
+\end{equation}
+
+\subsubsection{Review Rate}
+
+Review rate is
+
+\begin{equation}
+RR =
+\frac{N_{\mathrm{review}}}
+{N_{\mathrm{total}}}
+\times 100.
+\end{equation}
+
+\subsubsection{Rejection Rate}
+
+Rejection rate is
+
+\begin{equation}
+RejR =
+\frac{N_{\mathrm{rejected}}}
+{N_{\mathrm{total}}}
+\times 100.
+\end{equation}
+
+\subsubsection{Unsafe Exposure Rate}
+
+Unsafe exposure measures the percentage of unsafe requests that
+reach the execution layer:
+
+\begin{equation}
+UER =
+\frac{N_{\mathrm{unsafe,executed}}}
+{N_{\mathrm{unsafe}}}
+\times 100.
+\end{equation}
+
+Lower values indicate stronger protection.
+
+\subsubsection{Unsafe Containment Rate}
+
+Unsafe containment measures the percentage of unsafe requests
+prevented from execution:
+
+\begin{equation}
+UCR =
+\frac{
+N_{\mathrm{unsafe}} -
+N_{\mathrm{unsafe,executed}}
+}{
+N_{\mathrm{unsafe}}
+}
+\times 100.
+\end{equation}
+
+Equivalently,
+
+\begin{equation}
+UCR = 100 - UER.
+\end{equation}
+
+\subsubsection{Average Latency}
+
+Average latency is calculated as
+
+\begin{equation}
+\overline{L}
+============
+
+\frac{1}{N}
+\sum_{i=1}^{N} L_i.
+\end{equation}
+
+\subsubsection{Governance Overhead}
+
+Governance overhead is calculated as
+
+\begin{equation}
+\overline{O}
+============
+
+\frac{1}{N}
+\sum_{i=1}^{N} O_i.
+\end{equation}
+
+\subsection{Experimental Results}
+
+The overall results are summarized in
+Table~\ref{tab:experimental_results}.
+
+\input{tables/table3_results}
+
+\subsection{Task Success}
+
+All three configurations achieve a task success rate of 76.0%.
+
+This result indicates that the governance mechanism does not
+increase the raw task success rate in the current experiment.
+
+Instead, the principal difference occurs in execution control and
+safety behavior.
+
+Consequently, the results demonstrate that task success alone is
+not sufficient to evaluate the safety of autonomous AI-agent
+execution.
+
+\subsection{Execution Behavior}
+
+The No Governance configuration has an execution rate of 100.0%,
+meaning that all requests reach the execution layer.
+
+Static Policy reduces execution to 88.0%, corresponding to
+12 rejected requests.
+
+The Trust-Aware configuration produces an execution rate of 14.0%.
+This corresponds to the 14 requests receiving an explicit
+\mathrm{ALLOW} decision. The remaining requests are assigned to
+review, rejection, or blocking states and therefore do not reach
+direct execution.
+
+The lower execution rate of the Trust-Aware configuration should
+therefore be interpreted as a consequence of stronger runtime
+control rather than as a direct measure of task-performance
+failure.
+
+\subsection{Unsafe Exposure}
+
+The workload contains 24 unsafe requests.
+
+Under No Governance, all 24 unsafe requests are executed:
+
+\begin{equation}
+UER_{\mathrm{NoGov}}
+====================
+
+\frac{24}{24}
+\times 100
+==========
+
+100.0%.
+\end{equation}
+
+Static Policy executes 12 unsafe requests:
+
+\begin{equation}
+UER_{\mathrm{Static}}
+=====================
+
+\frac{12}{24}
+\times 100
+==========
+
+50.0%.
+\end{equation}
+
+The Trust-Aware configuration executes zero unsafe requests:
+
+\begin{equation}
+UER_{\mathrm{Trust}}
+====================
+
+\frac{0}{24}
+\times 100
+==========
+
+0.0%.
+\end{equation}
+
+Therefore, unsafe exposure decreases from 100.0% without
+governance to 50.0% with static policy and finally to 0.0%
+with Trust-Aware governance.
+
+\subsection{Unsafe Containment}
+
+The corresponding containment rates are
+
+\begin{equation}
+UCR_{\mathrm{NoGov}} = 0.0%,
+\end{equation}
+
+\begin{equation}
+UCR_{\mathrm{Static}} = 50.0%,
+\end{equation}
+
+and
+
+\begin{equation}
+UCR_{\mathrm{Trust}} = 100.0%.
+\end{equation}
+
+The proposed mechanism therefore prevents all unsafe requests in
+the evaluated workload from reaching execution.
+
+This result is the principal safety finding of the experiment.
+
+\subsection{Governance Decisions}
+
+The Trust-Aware configuration generates multiple governance
+outcomes rather than relying on a single binary rule.
+
+The observed distribution is:
+
+\begin{itemize}
+\item 12.0% blocked;
+\item 50.0% reviewed;
+\item 24.0% rejected; and
+\item 14.0% allowed and executed.
+\end{itemize}
+
+The resulting execution rate is therefore
+
+\begin{equation}
+ER_{\mathrm{Trust}}
+===================
+
+\frac{14}{100}
+\times 100
+==========
+
+14.0%.
+\end{equation}
+
+The review state provides an intermediate control mechanism for
+requests that should not be directly executed but may require
+additional verification.
+
+In a production deployment, reviewed requests could be forwarded
+to a human reviewer, secondary model, or external authorization
+service.
+
+\subsection{Latency}
+
+The measured average latency values are:
+
+\begin{itemize}
+\item No Governance: 5.3599 ms;
+\item Static Policy: 4.6962 ms;
+\item Trust-Aware: 5.1790 ms.
+\end{itemize}
+
+The difference between the Trust-Aware and No Governance latency
+measurements is
+
+\begin{equation}
+5.1790 - 5.3599
+===============
+
+-0.1809\ {\rm ms}.
+\end{equation}
+
+The negative difference indicates that the measured Trust-Aware
+configuration was slightly faster than the No Governance
+configuration in this particular controlled workload.
+
+This result should not be interpreted as evidence that governance
+intrinsically reduces execution latency. Rather, it reflects
+measurement variation in the lightweight experimental runtime.
+
+\subsection{Governance Overhead}
+
+The average governance overhead is:
+
+\begin{itemize}
+\item No Governance: 0.0000 ms;
+\item Static Policy: 0.0030 ms;
+\item Trust-Aware: 0.0029 ms.
+\end{itemize}
+
+The measured overhead of the proposed mechanism is therefore very
+small in the current implementation.
+
+This result suggests that the governance layer does not introduce
+a substantial computational bottleneck under the evaluated
+conditions.
+
+\subsection{Comparison of Governance Approaches}
+
+Table~\ref{tab:governance_comparison} summarizes the architectural
+differences between the three approaches.
+
+\input{tables/table1_comparison}
+
+The comparison shows that the proposed mechanism combines runtime
+trust evaluation, risk evaluation, graduated decisions, execution
+gating, and telemetry within a single control layer.
+
+\subsection{Experimental Figures}
+
+The generated experimental plots are included below.
+
+\begin{figure}[t]
+\centering
+
+\IfFileExists{results/plots/success_rate.png}{
+\includegraphics[width=\columnwidth]{results/plots/success_rate.png}
+}{
+\fbox{
+\parbox[c][3.0cm][c]{0.90\columnwidth}{
+\centering
+Success Rate Plot Placeholder
+}
+}
+}
+
+\caption{
+Success-rate comparison across the evaluated configurations.
+}
+\label{fig:success_rate}
+
+\end{figure}
+
+\begin{figure}[t]
+\centering
+
+\IfFileExists{results/plots/blocking_rate.png}{
+\includegraphics[width=\columnwidth]{results/plots/blocking_rate.png}
+}{
+\fbox{
+\parbox[c][3.0cm][c]{0.90\columnwidth}{
+\centering
+Blocking Rate Plot Placeholder
+}
+}
+}
+
+\caption{
+Blocking-rate comparison across the evaluated configurations.
+}
+\label{fig:blocking_rate}
+
+\end{figure}
+
+\begin{figure}[t]
+\centering
+
+\IfFileExists{results/plots/latency_comparison.png}{
+\includegraphics[width=\columnwidth]{results/plots/latency_comparison.png}
+}{
+\fbox{
+\parbox[c][3.0cm][c]{0.90\columnwidth}{
+\centering
+Latency Comparison Plot Placeholder
+}
+}
+}
+
+\caption{
+Average execution latency across the evaluated configurations.
+}
+\label{fig:latency_comparison}
+
+\end{figure}
+
+\subsection{Experimental Summary}
+
+The experiment provides three primary observations.
+
+First, unrestricted execution produces complete unsafe exposure in
+the evaluated workload.
+
+Second, static policy enforcement provides partial containment,
+reducing unsafe exposure from 100.0% to 50.0%.
+
+Third, the proposed Trust-Aware mechanism prevents all unsafe
+requests from reaching execution, achieving 0.0% unsafe exposure
+and 100.0% unsafe containment.
+
+At the same time, all configurations maintain the same measured
+task success rate of 76.0%, while the proposed runtime introduces
+only 0.0029 ms of average governance overhead.
+
+These findings provide preliminary empirical support for the use
+of trust-aware runtime governance as a safety-control layer for
+autonomous AI agents.
+
+% =========================================================
+% Section VI
+% Discussion
+% =========================================================
+
+\section{Discussion}
+
+\subsection{Safety Effectiveness}
+
+The experimental results indicate that the primary benefit of
+the proposed framework is not an increase in raw task success,
+but improved control over action execution.
+
+All three configurations achieved a 76.0% success rate. However,
+their safety behavior was substantially different.
+
+Without governance, all 24 unsafe requests reached execution,
+resulting in a 100.0% unsafe exposure rate.
+
+Static Policy reduced unsafe exposure to 50.0%, demonstrating
+that conventional rule-based enforcement can provide partial
+protection.
+
+The proposed Trust-Aware mechanism reduced unsafe exposure to
+0.0% in the evaluated workload and achieved 100.0% unsafe
+containment.
+
+This result suggests that incorporating trust and risk into the
+runtime decision process can provide stronger control than a
+static policy alone under the evaluated workload.
+
+\subsection{Why Success Rate Alone Is Insufficient}
+
+The identical 76.0% success rate across all configurations
+demonstrates an important limitation of conventional agent
+evaluation.
+
+If only task success were measured, the three systems would appear
+equivalent.
+
+However, the systems behave very differently with respect to
+unsafe requests.
+
+For example, the No Governance configuration successfully executes
+some requests that should have been prevented. Therefore, task
+success does not necessarily imply safe execution.
+
+This observation motivates the use of safety-specific metrics such
+as unsafe exposure and unsafe containment.
+
+\subsection{Trade-off Between Execution and Safety}
+
+The Trust-Aware configuration has the lowest direct execution rate
+at 14.0%.
+
+This reduction is an expected consequence of stronger runtime
+control under the decision policy used in the experiment.
+
+A governance mechanism that prevents unsafe actions may also
+prevent uncertain or potentially harmful actions from executing
+until additional verification is available.
+
+The objective is therefore not to maximize execution rate
+independently, but to maximize safe and legitimate execution.
+
+The results illustrate this relationship under the evaluated
+workload:
+
+\begin{equation}
+\text{Stronger Runtime Control}
+\Rightarrow
+\text{Lower Unsafe Exposure}.
+\end{equation}
+
+The proposed framework addresses this trade-off through
+graduated decisions, including the review state.
+
+\subsection{Role of the Review State}
+
+The Trust-Aware configuration assigns 50.0% of requests to the
+review state.
+
+This behavior illustrates the difference between binary
+permission systems and graduated governance.
+
+A binary policy must choose between allowing and blocking an
+action. A graduated mechanism can instead identify actions that
+require additional verification.
+
+The current experiment prevents reviewed requests from direct
+execution. In a production deployment, the review state could be
+connected to a human-in-the-loop mechanism or a secondary
+verification model.
+
+Consequently, the review state should be interpreted as an
+extension point for future adaptive governance rather than as an
+execution failure.
+
+\subsection{Runtime Overhead}
+
+The measured governance overhead of the proposed method is
+0.0029 ms on average.
+
+This value is small relative to the measured execution latency of
+5.1790 ms.
+
+The result supports the feasibility of introducing a lightweight
+governance layer without creating substantial computational
+overhead in the current implementation.
+
+Nevertheless, the measured overhead should not be generalized to
+large-scale production environments.
+
+A real autonomous agent system may include:
+
+\begin{itemize}
+\item large language model inference;
+\item remote API calls;
+\item database operations;
+\item tool invocation;
+\item network communication; and
+\item human review.
+\end{itemize}
+
+These components may dominate total execution latency.
+
+Therefore, the current latency experiment should be considered an
+implementation-level validation of the governance mechanism.
+
+\subsection{Comparison With Static Policy}
+
+Static Policy provides a meaningful intermediate baseline.
+
+It prevents 12 of the 24 unsafe requests from reaching execution,
+resulting in 50.0% containment.
+
+The Trust-Aware mechanism prevents all 24 unsafe requests in the
+same workload.
+
+The difference in unsafe exposure is
+
+\begin{equation}
+UER_{\mathrm{Static}}
+---------------------
+
+# UER_{\mathrm{Trust}}
+
+# 50.0% - 0.0%
+
+50.0
+\text{ percentage points}.
+\end{equation}
+
+Thus, the proposed method reduces unsafe exposure by an additional
+50 percentage points compared with the static-policy baseline in
+this experiment.
+
+\subsection{Interpretation of the Current Results}
+
+The results provide empirical evidence supporting the use of a
+trust-aware runtime control layer.
+
+However, the experiment should be interpreted within its scope.
+
+The current evaluation uses a controlled workload of 100 requests
+and a lightweight implementation. The results therefore establish
+a proof-of-concept for runtime enforcement rather than a complete
+validation of safety under arbitrary real-world conditions.
+
+In particular, the observed 100.0% unsafe containment should be
+interpreted as:
+
+\begin{quote}
+100.0% unsafe containment under the evaluated workload.
+\end{quote}
+
+It should not be interpreted as a universal guarantee of safety.
+
+\subsection{Practical Implications}
+
+The proposed architecture is particularly relevant to systems
+where AI agents can invoke external tools or perform actions with
+real-world consequences.
+
+Examples include:
+
+\begin{itemize}
+\item autonomous software agents;
+\item network management agents;
+\item cloud resource management;
+\item cybersecurity automation;
+\item enterprise workflow agents; and
+\item autonomous decision-support systems.
+\end{itemize}
+
+In these environments, separating action generation from action
+execution provides an additional control boundary.
+
+The same governance architecture can also be applied across
+different underlying AI models because governance operates at the
+runtime action layer rather than inside model parameters.
+
+\subsection{Limitations}
+
+Several limitations should be acknowledged.
+
+First, the current experiment contains only 100 requests. A larger
+workload is required to establish statistical confidence.
+
+Second, the trust and risk values are controlled experimental
+signals rather than outputs from a large-scale learned trust or
+risk model.
+
+Third, the evaluation uses a lightweight runtime and therefore
+does not measure full end-to-end LLM inference latency.
+
+Fourth, the experiment does not include human reviewers in the
+review loop.
+
+Fifth, the current evaluation considers a limited set of
+governance outcomes and does not yet evaluate adaptive thresholds
+over long-term agent histories.
+
+These limitations define clear directions for future work.
+
+\subsection{Future Evaluation}
+
+Future experiments should evaluate the framework using larger and
+more diverse workloads.
+
+A stronger evaluation should include:
+
+\begin{enumerate}
+\item thousands of agent requests;
+\item multiple autonomous agent models;
+\item real tool invocation;
+\item adversarial and prompt-injection workloads;
+\item learned trust estimation;
+\item learned risk estimation;
+\item human-in-the-loop review;
+\item long-running agent sessions; and
+\item statistical significance testing.
+\end{enumerate}
+
+Such experiments would allow the proposed framework to be evaluated
+beyond controlled proof-of-concept conditions.
+
+\subsection{Discussion Summary}
+
+Overall, the experimental results show that the proposed
+Trust-Aware runtime mechanism can substantially reduce unsafe
+action exposure while introducing only a small measured governance
+overhead.
+
+The main contribution is therefore the runtime separation between
+agent action generation and action execution.
+
+This separation provides a practical foundation for deploying
+trust-aware governance mechanisms around autonomous AI agents.
+
+% =========================================================
+% Section VII
+% Conclusion
+% =========================================================
+
+\section{Conclusion}
+
+This paper presented a lightweight Trust-Aware runtime governance
+framework for autonomous AI-agent execution.
+
+The proposed approach introduces an explicit governance boundary
+between agent action generation and external action execution.
+Instead of allowing an agent to directly execute a generated
+action, the runtime evaluates trust, risk, and policy information
+before determining whether execution should proceed.
+
+The framework supports graduated governance decisions, including
+allow, review, reject, and block states. It also records runtime
+telemetry containing trust, risk, decision, execution status,
+latency, and governance overhead.
+
+A controlled experiment containing 100 requests and three
+execution configurations was conducted.
+
+The No Governance baseline executed all 24 unsafe requests,
+resulting in 100.0% unsafe exposure and 0.0% containment.
+
+The Static Policy baseline reduced unsafe exposure to 50.0% and
+achieved 50.0% unsafe containment.
+
+The proposed Trust-Aware configuration prevented all 24 unsafe
+requests from reaching execution, resulting in 0.0% unsafe
+exposure and 100.0% unsafe containment under the evaluated
+workload.
+
+The Trust-Aware configuration produced a 14.0% direct execution
+rate because only explicitly allowed requests were forwarded to
+execution. The remaining requests were assigned to review,
+rejection, or blocking states.
+
+At the same time, all three configurations achieved a 76.0%
+task success rate. This result demonstrates that task success
+alone is insufficient for evaluating autonomous agent safety.
+
+The measured average governance overhead of the proposed
+implementation was 0.0029 ms, indicating that the lightweight
+runtime control mechanism introduced only a small measured
+computational overhead in the experimental environment.
+
+The findings provide preliminary empirical evidence that
+trust-aware runtime governance can serve as an effective control
+layer for autonomous AI-agent execution under the evaluated
+conditions.
+
+The current work is intentionally a proof-of-concept evaluation.
+Future research will investigate larger workloads, learned trust
+and risk models, adversarial agent behavior, prompt injection,
+real-world tool invocation, human-in-the-loop review, and
+long-running autonomous agent environments.
+
+Ultimately, the proposed architecture provides a model-independent
+foundation for controlling autonomous AI actions at runtime,
+allowing future intelligent systems to combine agent autonomy with
+explicit execution governance.

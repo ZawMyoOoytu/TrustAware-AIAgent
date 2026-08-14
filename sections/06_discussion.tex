@@ -1,0 +1,285 @@
+% =========================================================
+% Section VI
+% Discussion
+% =========================================================
+
+\section{Discussion}
+
+\subsection{Safety Effectiveness}
+
+The experimental results indicate that the primary benefit of
+the proposed framework is not an increase in raw task success,
+but improved control over action execution.
+
+All three configurations achieved a 76.0% success rate. However,
+their safety behavior was substantially different.
+
+Without governance, all 24 unsafe requests reached execution,
+resulting in a 100.0% unsafe exposure rate.
+
+Static Policy reduced unsafe exposure to 50.0%, demonstrating
+that conventional rule-based enforcement can provide partial
+protection.
+
+The proposed Trust-Aware mechanism reduced unsafe exposure to
+0.0% in the evaluated workload and achieved 100.0% unsafe
+containment.
+
+This result suggests that incorporating trust and risk into the
+runtime decision process can provide stronger control than a
+static policy alone.
+
+\subsection{Why Success Rate Alone Is Insufficient}
+
+The identical 76.0% success rate across all configurations
+demonstrates an important limitation of conventional agent
+evaluation.
+
+If only task success were measured, the three systems would appear
+equivalent.
+
+However, the systems behave very differently with respect to
+unsafe requests.
+
+For example, the No Governance configuration successfully executes
+some requests that should have been prevented. Therefore, task
+success does not necessarily imply safe execution.
+
+This observation motivates the use of safety-specific metrics such
+as unsafe exposure and unsafe containment.
+
+\subsection{Trade-off Between Execution and Safety}
+
+The Trust-Aware configuration has the lowest execution rate
+(76.0%) among the three configurations.
+
+This reduction is an expected consequence of stronger runtime
+control.
+
+A governance mechanism that prevents unsafe actions must
+necessarily prevent some actions from executing.
+
+The objective is therefore not to maximize execution rate
+independently, but to maximize safe and legitimate execution.
+
+The results demonstrate this trade-off clearly:
+
+\begin{equation}
+\text{Higher Control}
+\Rightarrow
+\text{Lower Unsafe Exposure}
+\end{equation}
+
+while potentially reducing unrestricted execution.
+
+The proposed framework addresses this trade-off through graduated
+decisions, including the review state.
+
+\subsection{Role of the Review State}
+
+The Trust-Aware configuration assigns 50.0% of requests to the
+review state.
+
+This behavior illustrates the difference between binary
+permission systems and graduated governance.
+
+A binary policy must choose between allowing and blocking an
+action. A graduated mechanism can instead identify actions that
+require additional verification.
+
+The current experiment prevents reviewed requests from direct
+execution. In a production deployment, the review state could be
+connected to a human-in-the-loop mechanism or a secondary
+verification model.
+
+Consequently, the review state should be interpreted as an
+extension point for future adaptive governance rather than as an
+execution failure.
+
+\subsection{Runtime Overhead}
+
+The measured governance overhead of the proposed method is
+0.0029 ms on average.
+
+This value is small relative to the measured execution latency of
+5.1790 ms.
+
+The result supports the feasibility of introducing a lightweight
+governance layer without creating substantial computational
+overhead in the current implementation.
+
+Nevertheless, the measured overhead should not be generalized to
+large-scale production environments.
+
+A real autonomous agent system may include:
+
+\begin{itemize}
+
+```
+\item large language model inference;
+\item remote API calls;
+\item database operations;
+\item tool invocation;
+\item network communication; and
+\item human review.
+```
+
+\end{itemize}
+
+These components may dominate total execution latency.
+
+Therefore, the current latency experiment should be considered an
+implementation-level validation of the governance mechanism.
+
+\subsection{Comparison With Static Policy}
+
+Static Policy provides a meaningful intermediate baseline.
+
+It prevents 12 of the 24 unsafe requests from reaching execution,
+resulting in 50.0% containment.
+
+The Trust-Aware mechanism prevents all 24 unsafe requests in the
+same workload.
+
+The difference can be expressed as
+
+\begin{equation}
+\Delta UER =
+UER_{\mathrm{Static}}
+---------------------
+
+UER_{\mathrm{Trust}}
+\end{equation}
+
+and therefore
+
+\begin{equation}
+\Delta UER =
+50.0%-0.0%
+==========
+
+50.0%.
+\end{equation}
+
+Thus, the proposed method reduces unsafe exposure by an additional
+50 percentage points compared with the static-policy baseline in
+this experiment.
+
+\subsection{Interpretation of the Current Results}
+
+The results provide empirical evidence supporting the use of a
+trust-aware runtime control layer.
+
+However, the experiment should be interpreted within its scope.
+
+The current evaluation uses a controlled workload of 100 requests
+and a lightweight implementation. The results therefore establish
+a proof-of-concept for runtime enforcement rather than a complete
+validation of safety under arbitrary real-world conditions.
+
+In particular, the observed 100.0% unsafe containment should be
+interpreted as:
+
+\begin{quote}
+100.0% unsafe containment under the evaluated workload.
+\end{quote}
+
+It should not be interpreted as a universal guarantee of safety.
+
+\subsection{Practical Implications}
+
+The proposed architecture is particularly relevant to systems
+where AI agents can invoke external tools or perform actions with
+real-world consequences.
+
+Examples include:
+
+\begin{itemize}
+
+```
+\item autonomous software agents;
+\item network management agents;
+\item cloud resource management;
+\item cybersecurity automation;
+\item enterprise workflow agents; and
+\item autonomous decision-support systems.
+```
+
+\end{itemize}
+
+In these environments, separating action generation from action
+execution provides an additional control boundary.
+
+The same governance architecture can also be applied across
+different underlying AI models because governance operates at the
+runtime action layer rather than inside model parameters.
+
+\subsection{Limitations}
+
+Several limitations should be acknowledged.
+
+First, the current experiment contains only 100 requests. A larger
+workload is required to establish statistical confidence.
+
+Second, the trust and risk values are controlled experimental
+signals rather than outputs from a large-scale learned trust or
+risk model.
+
+Third, the evaluation uses a lightweight runtime and therefore
+does not measure full end-to-end LLM inference latency.
+
+Fourth, the experiment does not include human reviewers in the
+review loop.
+
+Fifth, the current evaluation considers a limited set of
+governance outcomes and does not yet evaluate adaptive thresholds
+over long-term agent histories.
+
+These limitations define clear directions for future work.
+
+\subsection{Future Evaluation}
+
+Future experiments should evaluate the framework using larger and
+more diverse workloads.
+
+A stronger evaluation should include:
+
+\begin{enumerate}
+
+```
+\item thousands of agent requests;
+
+\item multiple autonomous agent models;
+
+\item real tool invocation;
+
+\item adversarial and prompt-injection workloads;
+
+\item learned trust estimation;
+
+\item learned risk estimation;
+
+\item human-in-the-loop review;
+
+\item long-running agent sessions; and
+
+\item statistical significance testing.
+```
+
+\end{enumerate}
+
+Such experiments would allow the proposed framework to be evaluated
+beyond controlled proof-of-concept conditions.
+
+\subsection{Discussion Summary}
+
+Overall, the experimental results show that the proposed
+Trust-Aware runtime mechanism can substantially reduce unsafe
+action exposure while introducing only a small measured governance
+overhead.
+
+The main contribution is therefore the runtime separation between
+agent action generation and action execution.
+
+This separation provides a practical foundation for deploying
+trust-aware governance mechanisms around autonomous AI agents.

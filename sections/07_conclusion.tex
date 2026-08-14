@@ -1,0 +1,58 @@
+% =========================================================
+% Section VII
+% Conclusion
+% =========================================================
+
+\section{Conclusion}
+
+This paper presented a lightweight Trust-Aware runtime governance
+framework for autonomous AI-agent execution.
+
+The proposed approach introduces an explicit governance boundary
+between agent action generation and external action execution.
+Instead of allowing an agent to directly execute a generated
+action, the runtime evaluates trust, risk, and policy information
+before determining whether execution should proceed.
+
+The framework supports graduated governance decisions, including
+allow, review, reject, and block states. It also records runtime
+telemetry containing trust, risk, decision, execution status,
+latency, and governance overhead.
+
+A controlled experiment containing 100 requests and three
+execution configurations was conducted.
+
+The No Governance baseline executed all 24 unsafe requests,
+resulting in 100.0% unsafe exposure and 0.0% containment.
+
+The Static Policy baseline reduced unsafe exposure to 50.0% and
+achieved 50.0% unsafe containment.
+
+The proposed Trust-Aware configuration prevented all 24 unsafe
+requests from reaching execution, resulting in 0.0% unsafe
+exposure and 100.0% unsafe containment for the evaluated
+workload.
+
+At the same time, all three configurations achieved a 76.0%
+task success rate. This result demonstrates that task success
+alone is insufficient for evaluating autonomous agent safety.
+
+The measured average governance overhead of the proposed
+implementation was 0.0029 ms, indicating that the lightweight
+runtime control mechanism introduced only a small measured
+computational overhead in the experimental environment.
+
+The findings provide preliminary empirical evidence that
+trust-aware runtime governance can serve as an effective control
+layer for autonomous AI-agent execution.
+
+The current work is intentionally a proof-of-concept evaluation.
+Future research will investigate larger workloads, learned trust
+and risk models, adversarial agent behavior, prompt injection,
+real-world tool invocation, human-in-the-loop review, and
+long-running autonomous agent environments.
+
+Ultimately, the proposed architecture provides a model-independent
+foundation for controlling autonomous AI actions at runtime,
+allowing future intelligent systems to combine agent autonomy with
+explicit execution governance.

@@ -1,0 +1,444 @@
+% =========================================================
+% Section III
+% Proposed Trust-Aware Runtime Governance Framework
+% =========================================================
+
+\section{Trust-Aware Runtime Governance Framework}
+
+\subsection{Design Objectives}
+
+The proposed framework provides a lightweight runtime control layer
+for autonomous AI-agent execution. Rather than modifying the
+internal reasoning process of an underlying AI model, the framework
+intercepts a proposed action before execution and evaluates whether
+the action satisfies the applicable governance conditions.
+
+The design has five objectives: (i) action-level runtime control,
+(ii) trust-aware decision making, (iii) risk-aware execution,
+(iv) graduated intervention, and (v) low computational overhead.
+
+The resulting architecture introduces an explicit governance
+boundary between agent action generation and external execution,
+as illustrated in Fig.~\ref{fig:architecture}.
+
+% ---------------------------------------------------------
+% Figure 1
+% ---------------------------------------------------------
+
+\begin{figure*}[t]
+\centering
+
+% Use the figure only when a non-empty PNG is available.
+% The PNG version is preferred because the current PDF figure
+% files are empty.
+
+\IfFileExists{figures/fig1_architecture.png}{
+\includegraphics[width=0.94\textwidth]{figures/fig1_architecture.png}
+}{
+\fbox{
+\parbox[c][3.5cm][c]{0.90\textwidth}{
+\centering
+\textbf{Figure Placeholder}[2mm]
+Trust-Aware AI Agent Runtime Architecture\
+Agent $\rightarrow$ Action Proposal $\rightarrow$
+Trust/Risk Assessment $\rightarrow$ Governance\
+Decision $\rightarrow$ Execution
+}
+}
+}
+
+\caption{Trust-aware AI-agent runtime governance architecture.
+The governance layer intercepts proposed actions before execution
+and combines trust, risk, and policy information to determine the
+appropriate runtime decision.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{System Architecture}
+
+The framework consists of six logical components:
+
+\begin{enumerate}
+
+\item \textbf{Agent Layer:} generates a task plan and proposes an
+action according to the current objective and execution context.
+
+\item \textbf{Context Layer:} collects information required for
+runtime evaluation, including the proposed action, agent identity,
+historical state, and relevant environmental information.
+
+\item \textbf{Trust Engine:} estimates the current trustworthiness
+of the execution context.
+
+\item \textbf{Risk Engine:} estimates the potential risk associated
+with the proposed action.
+
+\item \textbf{Governance Engine:} combines trust, risk, and policy
+constraints to produce a runtime decision.
+
+\item \textbf{Execution and Telemetry Layer:} forwards permitted
+actions to execution and records governance decisions, execution
+status, and runtime measurements.
+
+\end{enumerate}
+
+The logical execution path is represented by
+
+\begin{equation}
+A_i \rightarrow C_i \rightarrow (T_i,R_i)
+\rightarrow G_i \rightarrow D_i \rightarrow X_i,
+\label{eq:architecture}
+\end{equation}
+
+where $A_i$ is the proposed action, $C_i$ is execution context,
+$T_i$ and $R_i$ are trust and risk scores, $G_i$ is the governance
+function, $D_i$ is the governance decision, and $X_i$ indicates
+whether the action reaches execution.
+
+\subsection{Action Interception}
+
+An autonomous agent generates a candidate action according to
+
+\begin{equation}
+a_i = \pi(s_i,g_i),
+\label{eq:agent_action}
+\end{equation}
+
+where $\pi$ is the agent policy, $s_i$ is the current state, and
+$g_i$ is the task objective.
+
+Instead of directly executing $a_i$, the runtime constructs an
+execution request
+
+\begin{equation}
+q_i=(a_i,s_i,c_i,m_i),
+\label{eq:execution_request}
+\end{equation}
+
+where $c_i$ represents contextual information and $m_i$ represents
+governance metadata.
+
+The request is evaluated before execution, creating the explicit
+boundary
+
+\begin{equation}
+\text{Agent}
+\rightarrow
+\text{Governance}
+\rightarrow
+\text{Execution}.
+\label{eq:governance_boundary}
+\end{equation}
+
+Thus, successful generation of an action does not automatically
+imply successful execution.
+
+\subsection{Trust Model}
+
+The Trust Engine represents the current trustworthiness of an
+execution context using a normalized score
+
+\begin{equation}
+T_i \in [0,100].
+\label{eq:trust_range}
+\end{equation}
+
+For a general deployment, the trust score may combine multiple
+runtime signals:
+
+\begin{equation}
+T_i =
+w_hH_i+w_bB_i+w_cC_i+w_pP_i,
+\label{eq:trust_model}
+\end{equation}
+
+where $H_i$ denotes historical behavior, $B_i$ behavioral
+consistency, $C_i$ contextual trust, and $P_i$ policy compliance.
+The corresponding weights satisfy
+
+\begin{equation}
+w_h+w_b+w_c+w_p=1.
+\label{eq:trust_weights}
+\end{equation}
+
+This formulation is modular: additional trust signals can be
+introduced without changing the execution architecture.
+
+In the controlled experiment, trust values are treated as
+reproducible evaluation inputs rather than outputs of a learned
+trust-prediction model. This isolates the effect of the runtime
+governance mechanism.
+
+\subsection{Risk Model}
+
+The Risk Engine produces a normalized risk score
+
+\begin{equation}
+R_i \in [0,100],
+\label{eq:risk_range}
+\end{equation}
+
+where a larger value indicates greater potential for an
+undesirable outcome.
+
+A general formulation is
+
+\begin{equation}
+R_i =
+v_aA_i+v_tT_i^{r}+v_dD_i+v_cC_i^{r},
+\label{eq:risk_model}
+\end{equation}
+
+where $A_i$ denotes action sensitivity, $T_i^{r}$ threat
+characteristics, $D_i$ potential damage, and $C_i^{r}$ contextual
+risk. The weights satisfy
+
+\begin{equation}
+v_a+v_t+v_d+v_c=1.
+\label{eq:risk_weights}
+\end{equation}
+
+As with trust, the experimental risk values are controlled inputs
+chosen to provide a reproducible workload. The evaluation therefore
+measures the effect of governance independently of the accuracy of
+a complex risk-prediction model.
+
+\subsection{Trust--Risk Governance Decision}
+
+The core governance function is defined as
+
+\begin{equation}
+D_i=G(T_i,R_i,P_i),
+\label{eq:governance_function}
+\end{equation}
+
+where $P_i$ denotes applicable policy constraints.
+
+The decision space is
+
+\begin{equation}
+D_i \in
+\left{
+\mathrm{ALLOW},
+\mathrm{REVIEW},
+\mathrm{REJECT},
+\mathrm{BLOCK}
+\right}.
+\label{eq:decision_space}
+\end{equation}
+
+A simple threshold-based policy can be expressed as
+
+\begin{equation}
+D_i =
+\begin{cases}
+\mathrm{BLOCK},
+& R_i > \tau_R,\
+\mathrm{REVIEW},
+& T_i < \tau_T,\
+\mathrm{ALLOW},
+& \text{otherwise},
+\end{cases}
+\label{eq:decision_rule}
+\end{equation}
+
+where $\tau_R$ is the maximum acceptable risk threshold and
+$\tau_T$ is the minimum trust threshold.
+
+For deployments requiring intermediate controls, the
+\textit{ALLOW} state may be further divided into unrestricted
+execution and monitored execution. This enables graduated
+intervention without requiring a binary allow/block architecture.
+
+\subsection{Policy Enforcement}
+
+Policies are represented as runtime constraints over execution
+requests. A policy may constrain action type, trust level, risk
+level, model selection, resource consumption, or the requirement
+for human review.
+
+The governance function can therefore be represented more generally
+as
+
+\begin{equation}
+D_i =
+G(T_i,R_i,P_i,C_i),
+\label{eq:extended_governance}
+\end{equation}
+
+where $C_i$ represents contextual constraints.
+
+The runtime evaluates these constraints before an action is
+forwarded to the execution layer. Consequently, governance is
+positioned directly on the execution path rather than being
+implemented solely as an offline audit mechanism.
+
+\subsection{Graduated Intervention}
+
+The framework supports multiple intervention levels:
+
+\begin{enumerate}
+
+\item \textbf{Allow:} the action satisfies the applicable
+governance conditions and is forwarded for execution.
+
+\item \textbf{Allow with Monitoring:} the action is permitted but
+additional telemetry and monitoring are enabled.
+
+\item \textbf{Review:} the action is suspended until an appropriate
+review decision is obtained.
+
+\item \textbf{Block:} the action is prevented from reaching the
+execution layer.
+
+\end{enumerate}
+
+This graduated decision model allows the runtime to distinguish
+between actions that are safe, conditionally acceptable, uncertain,
+and unacceptable.
+
+\subsection{Runtime Monitoring and Telemetry}
+
+Each governance decision produces an execution record containing
+the relevant runtime information. A conceptual execution record is
+
+\begin{equation}
+E_i =
+(a_i,T_i,R_i,D_i,L_i,C_i),
+\label{eq:execution_record}
+\end{equation}
+
+where $L_i$ denotes measured execution latency and $C_i$ denotes
+runtime cost or resource consumption.
+
+The resulting telemetry supports post-execution analysis,
+reproducibility, auditing, and runtime optimization.
+
+In particular, the recorded information can be used to determine
+whether a governance decision was followed by successful execution,
+review, rejection, or blocking.
+
+\subsection{Execution Replay}
+
+The framework maintains sufficient execution metadata to reconstruct
+the governance path associated with an action. An execution replay
+can therefore be represented as
+
+\begin{equation}
+\mathcal{R}_i =
+{A_i,C_i,T_i,R_i,P_i,D_i,X_i,E_i},
+\label{eq:replay}
+\end{equation}
+
+where $\mathcal{R}_i$ denotes the replay trace.
+
+Replay capability improves auditability because a decision can be
+examined using the same action, contextual information, trust score,
+risk score, policy state, and governance outcome that were recorded
+during execution.
+
+\subsection{Runtime Optimization}
+
+The telemetry produced by the governance layer can also support
+adaptive optimization. Let the runtime utility of an execution be
+
+\begin{equation}
+U_i =
+\alpha Q_i-\beta C_i-\gamma L_i-\delta R_i,
+\label{eq:runtime_utility}
+\end{equation}
+
+where $Q_i$ denotes execution quality, $C_i$ resource cost,
+$L_i$ latency, and $R_i$ risk.
+
+The coefficients $\alpha$, $\beta$, $\gamma$, and $\delta$ express
+deployment-specific priorities.
+
+This formulation provides a basis for future adaptive model routing
+and resource allocation. The current evaluation focuses on runtime
+governance rather than learning an optimization policy, thereby
+keeping the experimental interpretation clear.
+
+\subsection{Computational Overhead}
+
+The proposed architecture is intended to operate as a lightweight
+control layer. Its additional processing consists primarily of
+context construction, trust and risk evaluation, policy checking,
+decision generation, and telemetry recording.
+
+The total governance overhead for execution $i$ can be represented
+as
+
+\begin{equation}
+O_i =
+t_i^{ctx}
++t_i^{trust}
++t_i^{risk}
++t_i^{policy}
++t_i^{decision}
++t_i^{telemetry}.
+\label{eq:overhead}
+\end{equation}
+
+The measured overhead can then be compared with baseline execution
+latency to determine whether runtime governance introduces an
+acceptable performance cost.
+
+\subsection{Security and Safety Boundary}
+
+The central security property of the framework is that an agent
+cannot directly transform an internally generated action into an
+external effect without passing through the governance boundary.
+
+Conceptually,
+
+\begin{equation}
+\text{Agent Action}
+\rightarrow
+\text{Trust/Risk Evaluation}
+\rightarrow
+\text{Policy Enforcement}
+\rightarrow
+\text{Execution}.
+\label{eq:safety_boundary}
+\end{equation}
+
+This separation provides a practical containment mechanism for
+unsafe or anomalous actions. It also allows the governance layer to
+remain independent of the underlying model architecture.
+
+\subsection{Implementation Considerations}
+
+The framework can be implemented as a middleware or runtime
+orchestration layer between an autonomous agent and its execution
+environment. The implementation does not require modification of
+the internal parameters of the underlying model.
+
+The modular architecture permits individual components to be
+replaced independently. For example, the trust engine may later be
+implemented using a learned trust estimator, while the risk engine
+may incorporate specialized threat detection models.
+
+Similarly, the policy engine can be extended with domain-specific
+rules, and the routing layer can select different execution models
+according to trust, risk, latency, or cost constraints.
+
+This modularity is important for practical deployment because
+governance requirements may differ across applications while the
+basic runtime control mechanism remains unchanged.
+
+\subsection{Summary}
+
+The proposed framework establishes a runtime governance boundary
+between autonomous action generation and external execution. It
+combines trust assessment, risk analysis, policy enforcement,
+graduated intervention, telemetry, replay, and runtime measurement
+within a single execution pipeline.
+
+The framework is deliberately separated from the underlying model
+reasoning process. This design enables the governance mechanism to
+operate across different AI-agent implementations while preserving
+a consistent control interface for runtime evaluation.
+% =========================================================
+% End of Section III
+% =========================================================

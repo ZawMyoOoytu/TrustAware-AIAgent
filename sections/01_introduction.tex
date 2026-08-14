@@ -1,0 +1,136 @@
+% =========================================================
+% Section I
+% Introduction
+% =========================================================
+
+\section{Introduction}
+
+Autonomous artificial intelligence (AI) agents are increasingly
+evolving from systems that generate information into systems that
+can plan, select tools, invoke external services, and execute
+actions on behalf of users. This transition from content generation
+to autonomous action introduces a new class of operational risks.
+While an incorrect textual response can often be corrected by a
+user, an incorrect tool invocation or external action may modify
+data, consume resources, expose information, or produce
+irreversible consequences.
+
+As AI agents become more autonomous, safety mechanisms must
+therefore operate not only at the model level but also at the
+execution level. The NIST AI Risk Management Framework (AI RMF)
+provides a general framework for incorporating trustworthiness
+considerations throughout the design, development, deployment,
+and evaluation of AI systems \cite{nistairmf}. Its Generative AI
+Profile further identifies risks and risk-management actions
+specific to generative AI systems \cite{nistgenai}.
+
+Autonomous agents introduce an additional challenge because their
+behavior may result from a sequence of runtime decisions rather
+than from a single model output. An agent may generate a plan,
+select a tool, construct an action, and execute that action based
+on the current context. Consequently, pre-deployment evaluation
+and static model-level safeguards may not be sufficient to control
+every action generated during runtime.
+
+Security guidance for generative and agentic AI has increasingly
+recognized this challenge. The OWASP GenAI Security Project
+identifies risks associated with excessive agency and autonomous
+agent behavior and provides security guidance for agentic
+applications \cite{owaspllm2025,owaspagentic2025}. These
+developments motivate explicit runtime controls that can inspect
+and constrain agent actions before they reach external tools or
+services.
+
+One practical approach is to introduce a governance layer between
+agent action generation and action execution. Such a layer can
+inspect proposed actions, evaluate their risk, apply policies, and
+prevent unsafe operations before execution. Recent research has
+explored runtime enforcement mechanisms for LLM-based agents.
+For example, AgentSpec introduces a lightweight specification and
+enforcement mechanism for runtime constraints and demonstrates
+that explicit action-level controls can prevent unsafe executions
+with relatively low overhead \cite{agentspec}. Other emerging
+runtime-governance approaches investigate continuous monitoring,
+authorization, telemetry, and containment mechanisms for agentic
+systems \cite{mi9runtime}.
+
+Despite these developments, an important practical challenge
+remains: determining how runtime enforcement should adapt to the
+trustworthiness and risk characteristics of the current execution
+context. A purely static policy can provide deterministic
+enforcement but may not sufficiently distinguish between actions
+with different trust and risk levels. Conversely, unrestricted
+execution maximizes action availability but provides no explicit
+runtime mechanism for preventing unsafe actions.
+
+This paper addresses this challenge through a lightweight
+\emph{Trust-Aware AI Agent Execution} framework. The proposed
+framework evaluates trust and risk before execution and uses these
+signals together with runtime policies to determine whether an
+action should be allowed, reviewed, rejected, or blocked. The
+framework is designed as an independent runtime control layer and
+does not require modification of the underlying AI model.
+
+The central hypothesis is that trust-aware runtime governance can
+reduce unsafe action exposure more effectively than both
+unrestricted execution and conventional static policy enforcement,
+while introducing limited computational overhead.
+
+To evaluate this hypothesis, we conduct a controlled experiment
+using 100 requests under three configurations: No Governance,
+Static Policy, and the proposed Trust-Aware mechanism. The same
+workload is evaluated under all three configurations to maintain
+comparability. The workload contains 24 ground-truth unsafe
+requests.
+
+The results provide preliminary evidence supporting the proposed
+approach. Under No Governance, all 24 unsafe requests reach the
+execution stage, corresponding to 100% unsafe exposure. Static
+Policy reduces unsafe exposure to 50%, whereas the proposed
+Trust-Aware configuration prevents all 24 unsafe requests from
+reaching execution, resulting in 0% unsafe exposure and 100%
+unsafe containment.
+
+The proposed mechanism introduces an average governance overhead
+of 0.0029~ms in the evaluated controlled environment. The measured
+task success rate is 76.0% across all three configurations,
+suggesting that the principal benefit of the proposed mechanism is
+improved execution safety rather than an increase in task-success
+rate.
+
+The contributions of this paper are as follows:
+
+\begin{enumerate}
+
+\item We propose a lightweight runtime governance framework for
+AI-agent execution that evaluates trust and risk before an action
+reaches the execution layer.
+
+\item We introduce a multi-stage runtime decision process that
+supports \emph{allow}, \emph{review}, \emph{reject}, and
+\emph{block} outcomes rather than relying solely on unrestricted
+execution or binary policy enforcement.
+
+\item We define \emph{unsafe exposure} and
+\emph{unsafe containment} as explicit evaluation metrics for
+measuring whether potentially unsafe agent actions reach the
+execution stage.
+
+\item We implement and evaluate the proposed framework using a
+controlled 100-request workload against No Governance and Static
+Policy baselines.
+
+\item We demonstrate, within the evaluated workload, a reduction
+in unsafe exposure from 100% without governance and 50% with
+static policy to 0% with the proposed Trust-Aware mechanism.
+
+\end{enumerate}
+
+The remainder of this paper is organized as follows.
+Section~II reviews related work in trustworthy AI, agent security,
+policy enforcement, and runtime governance. Section~III presents
+the proposed Trust-Aware framework. Section~IV describes the
+runtime execution algorithm. Section~V presents the experimental
+methodology and results. Section~VI discusses the findings,
+limitations, and implications. Finally, Section~VII concludes the
+paper and outlines future research directions.

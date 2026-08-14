@@ -1,0 +1,281 @@
+```latex
+% =========================================================
+% Section II
+% Related Work
+% =========================================================
+
+\section{Related Work}
+
+The rapid adoption of large language models (LLMs), autonomous
+agents, and agentic workflows has created a need for mechanisms
+that can control AI behavior during execution. Existing approaches
+address different aspects of AI safety, security, policy enforcement,
+risk management, and agent specification. However, most of these
+approaches do not provide an integrated runtime architecture that
+combines policy enforcement, trust assessment, risk analysis,
+execution monitoring, human review, telemetry, and adaptive
+decision-making.
+
+% =========================================================
+% A. AI Risk and Governance Frameworks
+% =========================================================
+
+\subsection{AI Risk and Governance Frameworks}
+
+The NIST AI Risk Management Framework (AI RMF) provides a structured
+approach for managing risks throughout the AI system lifecycle
+\cite{nistairmf}. It emphasizes the functions of govern, map, measure,
+and manage. The framework provides important principles for
+trustworthy AI development and deployment, but it is primarily a
+risk-management framework rather than an execution-time governance
+runtime.
+
+NIST has also introduced the AI RMF Generative AI Profile, which
+extends the AI RMF to address risks associated with generative AI
+systems and large language models \cite{nistgenai}. These guidelines
+provide useful recommendations for identifying and mitigating
+generative-AI risks. Nevertheless, they do not define a lightweight
+runtime mechanism that evaluates each agent action and dynamically
+determines whether that action should be allowed, monitored, reviewed,
+or blocked.
+
+% =========================================================
+% B. LLM and Agent Security
+% =========================================================
+
+\subsection{LLM and Agent Security}
+
+Security-oriented approaches have increasingly focused on the
+specific threats introduced by LLM applications and autonomous
+agents. The OWASP Top 10 for Large Language Model Applications
+identifies major security risks including prompt injection,
+insecure output handling, sensitive information disclosure, and
+excessive agency \cite{owaspllm2025}.
+
+More recent security guidance for agentic applications considers
+risks associated with autonomous planning, tool invocation,
+inter-agent communication, and excessive permissions
+\cite{owaspagentic2025}. These approaches are valuable for
+identifying and mitigating security threats. However, security
+checklists and threat taxonomies generally operate as guidance
+rather than as an integrated execution-time governance layer.
+
+Consequently, an autonomous agent may still require a runtime
+mechanism that evaluates the risk and trustworthiness of an intended
+action immediately before execution.
+
+% =========================================================
+% C. Agent Specification and Runtime Control
+% =========================================================
+
+\subsection{Agent Specification and Runtime Control}
+
+Agent specification approaches seek to describe agent capabilities,
+permissions, policies, and behavioral constraints in a structured
+form. AgentSpec provides a policy-oriented specification mechanism
+for describing agent behavior and constraints \cite{agentspec}.
+
+Such approaches improve the explicit representation of agent
+requirements and provide a foundation for policy-based control.
+However, specification alone does not necessarily provide continuous
+runtime trust assessment, execution telemetry, cost attribution,
+or closed-loop adaptation.
+
+A runtime governance architecture therefore needs to connect
+high-level policies with concrete execution decisions. In
+particular, the governance layer should be capable of evaluating
+the current context, intended action, risk level, trust score,
+resource constraints, and applicable policies before allowing the
+agent to proceed.
+
+% =========================================================
+% D. Runtime Governance
+% =========================================================
+
+\subsection{Runtime Governance}
+
+Recent research has investigated runtime mechanisms for controlling
+AI agents and LLM-based systems. Runtime governance approaches can
+provide mechanisms for policy enforcement, execution monitoring,
+and intervention during agent operation. MI9, for example, represents
+a runtime-oriented approach for controlling and constraining AI
+system behavior \cite{mi9runtime}.
+
+Although runtime mechanisms provide stronger execution-time control
+than static governance guidelines, many existing approaches focus
+on a particular control dimension. They may emphasize security,
+policy enforcement, authorization, or containment without integrating
+trust scoring, risk evaluation, execution replay, telemetry, and
+adaptive optimization into a single lightweight runtime.
+
+TrustOSAI addresses this integration gap by introducing a unified
+governance runtime in which policy evaluation, trust assessment,
+risk analysis, model routing, execution monitoring, audit logging,
+and cost attribution are treated as components of one execution
+pipeline.
+
+% =========================================================
+% E. Policy Cards and Deployment Governance
+% =========================================================
+
+\subsection{Policy-Based Deployment Governance}
+
+Policy Cards and related documentation-oriented approaches provide
+structured descriptions of system policies, limitations, intended
+use, and deployment considerations \cite{policycards}. Such
+approaches improve transparency and support organizational
+governance by making important system constraints explicit.
+
+However, documentation-based governance does not by itself guarantee
+that policies are enforced at runtime. A policy may describe an
+acceptable behavior without providing an execution mechanism that
+continuously verifies whether the behavior is actually being
+followed.
+
+TrustOSAI therefore treats policies as executable governance
+constraints rather than documentation-only artifacts. Policies are
+evaluated as part of the runtime decision process and can result in
+different execution outcomes, including allowance, monitored
+execution, human review, or blocking.
+
+% =========================================================
+% F. Comparative Analysis
+% =========================================================
+
+\subsection{Comparative Analysis}
+
+Table~\ref{tab:related_work_comparison} summarizes the conceptual
+differences between representative governance, security, agent
+specification, and runtime-control approaches.
+
+\begin{table}[t]
+\centering
+\caption{Conceptual Comparison With Representative Approaches}
+\label{tab:related_work_comparison}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Approach} &
+\textbf{Runtime} &
+\textbf{Policy} &
+\textbf{Trust} &
+\textbf{Risk} &
+\textbf{Review} \\
+\midrule
+
+NIST AI RMF
+& System
+& Yes
+& Conceptual
+& Yes
+& -- \\
+
+OWASP LLM Security
+& Application
+& Yes
+& No
+& Risk-oriented
+& -- \\
+
+AgentSpec
+& Yes
+& Yes
+& No
+& Rule-based
+& Limited \\
+
+MI9
+& Yes
+& Yes
+& Not primary
+& Yes
+& Containment \\
+
+Policy Cards
+& Deployment
+& Yes
+& No
+& Policy-based
+& Limited \\
+
+TrustOSAI
+& Runtime
+& Yes
+& Adaptive
+& Yes
+& Human-in-the-loop \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+The comparison indicates that existing approaches provide important
+individual capabilities but generally do not combine them into a
+single lightweight execution-time governance architecture. NIST AI
+RMF provides lifecycle-level risk governance, while OWASP provides
+security-oriented threat guidance. Agent specification approaches
+provide explicit behavioral and policy representations, whereas
+runtime-oriented approaches provide stronger execution-time
+intervention.
+
+TrustOSAI combines these complementary ideas into an adaptive
+runtime governance pipeline. The proposed architecture evaluates
+the context of an intended action, applies relevant policies,
+estimates trust and risk, selects an execution decision, and records
+the resulting telemetry. This allows governance to occur during
+execution rather than only before deployment or after an incident.
+
+% =========================================================
+% G. Research Gap
+% =========================================================
+
+\subsection{Research Gap}
+
+The review identifies four major gaps in existing approaches.
+
+First, many governance frameworks operate primarily at the
+organizational or lifecycle level and therefore do not directly
+control individual runtime actions. Second, security frameworks
+identify important threats but do not necessarily provide a unified
+decision mechanism for autonomous execution. Third, agent
+specification approaches define constraints but may not continuously
+evaluate trust and risk as the execution context changes. Fourth,
+runtime control mechanisms may enforce policies without integrating
+trust-aware adaptation, telemetry, cost attribution, and execution
+replay.
+
+These limitations motivate the development of a lightweight
+governance runtime that operates between an autonomous agent and
+the execution environment. Such a runtime should provide
+continuous policy evaluation, trust-aware decision-making,
+risk-sensitive intervention, human review when required, and
+post-execution observability.
+
+% =========================================================
+% H. Position of TrustOSAI
+% =========================================================
+
+\subsection{Position of TrustOSAI}
+
+TrustOSAI is positioned as an execution-oriented governance layer
+for autonomous AI agents. Instead of replacing existing governance
+frameworks, security guidelines, or agent specifications, TrustOSAI
+provides an operational layer through which these requirements can
+be applied during execution.
+
+The proposed framework introduces five distinguishing properties.
+First, policies are evaluated directly within the execution pipeline.
+Second, trust and risk are treated as dynamic signals rather than
+static deployment attributes. Third, governance decisions can
+produce multiple outcomes, including allow, allow with monitoring,
+review, and block. Fourth, execution telemetry and audit information
+are retained for observability and replay. Finally, runtime evidence
+can be used to support subsequent optimization and adaptation.
+
+This positioning enables TrustOSAI to complement established
+governance and security frameworks while addressing the practical
+need for lightweight, continuous, and execution-aware governance of
+autonomous AI agents.
+```

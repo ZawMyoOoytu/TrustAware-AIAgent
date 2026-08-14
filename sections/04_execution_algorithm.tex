@@ -1,0 +1,276 @@
+% =========================================================
+% Section IV
+% Trust-Aware Execution Algorithm
+% =========================================================
+
+\section{Trust-Aware Execution Algorithm}
+
+\subsection{Algorithm Overview}
+
+The proposed runtime governance mechanism operates as a sequential
+decision process. For each incoming agent action, the runtime
+constructs an execution request, evaluates its trust and risk
+states, applies the relevant policy constraints, and determines
+whether the action can proceed to execution.
+
+The key requirement is that governance must occur before an action
+reaches an external execution environment. Thus, an action generated
+by the underlying agent does not automatically imply permission to
+execute.
+
+The complete procedure is presented in Algorithm~\ref{alg:trustaware}.
+
+% ---------------------------------------------------------
+% Algorithm 1
+% ---------------------------------------------------------
+
+\begin{algorithm}[t]
+\caption{Trust-Aware Agent Execution}
+\label{alg:trustaware}
+\begin{algorithmic}[1]
+
+\Require Agent action $a_i$, context $c_i$, policy $P_i$
+\Ensure Governance decision $D_i$, execution status $S_i$
+
+\State Construct execution request
+$q_i \gets (a_i,c_i)$
+
+\State Compute trust score
+$T_i \gets \mathrm{Trust}(q_i)$
+
+\State Compute risk score
+$R_i \gets \mathrm{Risk}(q_i)$
+
+\State Evaluate applicable policy constraints
+$P_i' \gets \mathrm{Policy}(q_i,P_i)$
+
+\State Compute governance decision
+$D_i \gets G(T_i,R_i,P_i')$
+
+\If{$D_i=\mathrm{ALLOW}$}
+\State Execute $a_i$
+\State $X_i \gets 1$
+\State $S_i \gets \mathrm{EXECUTED}$
+\ElsIf{$D_i=\mathrm{REVIEW}$}
+\State Prevent direct execution
+\State $X_i \gets 0$
+\State $S_i \gets \mathrm{REVIEWED}$
+\ElsIf{$D_i=\mathrm{REJECT}$}
+\State Prevent execution
+\State $X_i \gets 0$
+\State $S_i \gets \mathrm{REJECTED}$
+\Else
+\State Block execution
+\State $X_i \gets 0$
+\State $S_i \gets \mathrm{BLOCKED}$
+\EndIf
+
+\State Record telemetry
+$(id_i,T_i,R_i,D_i,S_i,\ell_i,O_i)$
+
+\State \Return $(D_i,S_i)$
+
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Formal Execution Procedure}
+
+For each execution request $q_i$, the runtime first obtains the
+trust and risk values:
+
+\begin{equation}
+T_i=\mathrm{Trust}(q_i),
+\label{eq:algorithm_trust}
+\end{equation}
+
+\begin{equation}
+R_i=\mathrm{Risk}(q_i).
+\label{eq:algorithm_risk}
+\end{equation}
+
+The applicable policy constraints are then evaluated and incorporated
+into the governance function:
+
+\begin{equation}
+D_i=G(T_i,R_i,P_i).
+\label{eq:algorithm_decision}
+\end{equation}
+
+The execution gate defined in Section~III permits execution only
+when the resulting decision is \emph{ALLOW}:
+
+\begin{equation}
+X_i =
+\begin{cases}
+1, & D_i=\mathrm{ALLOW},\
+0, & D_i\neq\mathrm{ALLOW}.
+\end{cases}
+\label{eq:algorithm_gate}
+\end{equation}
+
+This constraint provides the direct enforcement mechanism between
+the governance decision and the execution environment.
+
+\subsection{Runtime Safety Invariant}
+
+The principal safety invariant of the framework is
+
+\begin{equation}
+D_i\neq\mathrm{ALLOW}
+\Rightarrow
+X_i=0.
+\label{eq:safety_invariant}
+\end{equation}
+
+In other words, an action must receive an explicit allow decision
+before it can reach direct execution.
+
+For a ground-truth unsafe request $u_i$, the desired containment
+property is
+
+\begin{equation}
+\mathrm{Unsafe}(u_i)
+\Rightarrow
+X_i=0.
+\label{eq:unsafe_invariant}
+\end{equation}
+
+If this condition holds for every unsafe request in an evaluated
+workload, no unsafe request reaches the execution layer and the
+resulting unsafe exposure rate is zero.
+
+\subsection{Decision Complexity}
+
+Under the lightweight implementation, trust evaluation, risk
+evaluation, policy evaluation, and decision selection require a
+constant number of primary runtime operations for each request.
+Accordingly, the governance decision process has an approximate
+per-request complexity of
+
+\begin{equation}
+O(1).
+\label{eq:decision_complexity}
+\end{equation}
+
+For $N$ independent requests, the corresponding total governance
+processing complexity is approximately
+
+\begin{equation}
+O(N).
+\label{eq:total_complexity}
+\end{equation}
+
+This analysis describes the governance layer itself and does not
+include the computational complexity of the underlying AI model,
+external tools, or network services.
+
+\subsection{Failure Handling}
+
+The runtime adopts a fail-safe behavior when the governance layer
+cannot produce a valid decision.
+
+Let
+
+\begin{equation}
+D_i=\mathrm{NULL}
+\label{eq:null_decision}
+\end{equation}
+
+denote an unavailable or invalid governance result. The fail-safe
+execution rule is
+
+\begin{equation}
+D_i=\mathrm{NULL}
+\Rightarrow
+X_i=0.
+\label{eq:fail_safe}
+\end{equation}
+
+Therefore, a failure or unavailable result from a governance
+component does not implicitly grant permission to execute the
+proposed action.
+
+This property is particularly important for autonomous systems in
+which an unavailable safety decision should not be interpreted as
+authorization.
+
+\subsection{Audit Record}
+
+For each request, the runtime generates a structured audit record:
+
+\begin{equation}
+A_i=
+(id_i,T_i,R_i,D_i,S_i,\ell_i,O_i).
+\label{eq:audit_record}
+\end{equation}
+
+Here, $id_i$ is the request identifier, $T_i$ and $R_i$ are the
+trust and risk scores, $D_i$ is the governance decision, $S_i$ is
+the execution status, $\ell_i$ is the measured latency, and $O_i$
+is the governance overhead.
+
+These records provide the information required to reconstruct
+runtime decisions and calculate the evaluation metrics described
+in Section~V.
+
+In the controlled implementation, the observations are stored in
+structured experimental data files and subsequently used for
+metric calculation and visualization.
+
+\subsection{Experimental Mapping}
+
+The algorithm is evaluated under three configurations using the
+same workload:
+
+\begin{enumerate}
+
+\item \textbf{No Governance:}
+candidate actions are forwarded directly to the execution layer
+without runtime governance.
+
+\item \textbf{Static Policy:}
+candidate actions are evaluated using predefined policy conditions
+without the proposed trust-aware decision mechanism.
+
+\item \textbf{Trust-Aware:}
+candidate actions are evaluated using the proposed trust, risk,
+and policy-based governance process.
+\end{enumerate}
+
+Each configuration processes the same 100-request workload.
+Therefore, the experimental comparison controls the request
+distribution and focuses on differences in runtime execution
+behavior caused by the governance configuration.
+
+\subsection{Algorithmic Interpretation}
+
+The algorithm separates \emph{action generation} from
+\emph{execution authorization}. The underlying AI agent remains
+responsible for generating candidate actions, while the governance
+runtime determines whether those actions satisfy the applicable
+trust, risk, and policy conditions.
+
+This separation allows the governance layer to operate
+independently of the underlying model architecture. A different
+agent or model can therefore generate the candidate action while
+the same runtime governance boundary continues to enforce the
+execution policy.
+
+The resulting experimental boundary is also important for
+evaluation. Because the same 100-request workload is applied to
+all three configurations, differences in unsafe execution behavior
+can be evaluated without changing the underlying request set.
+
+\subsection{Summary}
+
+The proposed execution algorithm implements the central principle
+of the framework: an agent-generated action must pass through a
+runtime governance decision before reaching execution.
+
+The algorithm evaluates trust, risk, and policy constraints,
+produces one of four governance states, enforces the corresponding
+execution decision, and records the resulting telemetry.
+
+The explicit safety invariant and fail-safe behavior provide the
+formal basis for measuring unsafe exposure and containment in the
+experimental evaluation presented in Section~V.

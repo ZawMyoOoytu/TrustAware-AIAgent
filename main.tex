@@ -1,0 +1,244 @@
+% =========================================================
+% Main LaTeX File
+% Trust-Aware AI Agent Execution Using a Lightweight
+% Runtime Governance Framework
+%
+% ICAIT 2026
+% University of Information Technology, Yangon
+% =========================================================
+
+\documentclass[
+conference,
+letterpaper,
+10pt
+]{IEEEtran}
+
+% =========================================================
+% Mathematics
+% =========================================================
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+
+% =========================================================
+% Graphics
+% =========================================================
+
+\usepackage{graphicx}
+
+% =========================================================
+% Tables
+% =========================================================
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+
+% =========================================================
+% Algorithms
+% =========================================================
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% =========================================================
+% References and Utilities
+% =========================================================
+
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{balance}
+
+% =========================================================
+% Hyperlinks
+% =========================================================
+
+\usepackage[
+    hidelinks
+]{hyperref}
+
+% =========================================================
+% Graphics Search Paths
+% =========================================================
+
+\graphicspath{
+    {figures/}
+    {results/plots/}
+}
+
+% =========================================================
+% Algorithm Configuration
+% =========================================================
+
+\algrenewcommand{\algorithmicrequire}{\textbf{Input:}}
+\algrenewcommand{\algorithmicensure}{\textbf{Output:}}
+
+% =========================================================
+% Mathematical / Governance Shortcuts
+% =========================================================
+
+\newcommand{\Trust}{\mathrm{Trust}}
+\newcommand{\Risk}{\mathrm{Risk}}
+\newcommand{\Decision}{\mathrm{Decision}}
+
+\newcommand{\Allow}{\mathrm{ALLOW}}
+\newcommand{\Review}{\mathrm{REVIEW}}
+\newcommand{\Reject}{\mathrm{REJECT}}
+\newcommand{\Block}{\mathrm{BLOCK}}
+
+% =========================================================
+% Document
+% =========================================================
+
+\begin{document}
+
+% =========================================================
+% Title
+% =========================================================
+
+\title{
+Trust-Aware AI Agent Execution Using a Lightweight
+Runtime Governance Framework
+}
+
+% =========================================================
+% Author
+% =========================================================
+
+\author{
+\IEEEauthorblockN{
+Zaw Myo Oo
+}
+\IEEEauthorblockA{
+Department of Electronic Engineering\\
+Yangon Technological University\\
+Yangon, Myanmar\\
+Email: \href{mailto:zawmyoootele@gmail.com}
+{zawmyoootele@gmail.com}
+}
+}
+
+% =========================================================
+% Title and Author
+% =========================================================
+
+\maketitle
+
+% =========================================================
+% Abstract
+% =========================================================
+
+\begin{abstract}
+
+Autonomous AI agents increasingly interact with external tools,
+services, and digital environments, creating a need for runtime
+mechanisms that can control potentially unsafe actions without
+modifying the underlying AI model.
+
+This paper presents a lightweight trust-aware runtime governance
+framework for AI-agent execution. The framework introduces an
+explicit governance boundary between action generation and action
+execution, where candidate actions are evaluated using trust,
+risk, and policy information before execution.
+
+The proposed runtime supports graduated governance decisions
+including allow, review, reject, and block states, together with
+execution telemetry for monitoring and analysis.
+
+A controlled experiment containing 100 requests is conducted across
+three configurations: No Governance, Static Policy, and the
+proposed Trust-Aware mechanism. The resulting 300 observations
+show that the No Governance configuration executes all unsafe
+requests, producing a 100.0\% unsafe exposure rate. Static Policy
+reduces unsafe exposure to 50.0\%, whereas the proposed Trust-Aware
+mechanism reduces unsafe exposure to 0.0\% and achieves 100.0\%
+unsafe containment under the evaluated workload.
+
+All three configurations achieve a 76.0\% task success rate,
+demonstrating that task success alone is insufficient to evaluate
+the safety of autonomous agent execution. The measured average
+governance overhead of the proposed mechanism is 0.0029~ms.
+
+These findings provide preliminary empirical evidence that a
+lightweight trust-aware runtime layer can improve execution safety
+while introducing limited computational overhead.
+
+\end{abstract}
+
+% =========================================================
+% Keywords
+% =========================================================
+
+\begin{IEEEkeywords}
+AI agents,
+runtime governance,
+trustworthy AI,
+trust-aware execution,
+AI safety,
+autonomous agents,
+risk-aware decision making,
+execution control
+\end{IEEEkeywords}
+
+% =========================================================
+% Section I
+% =========================================================
+
+\input{sections/01_introduction}
+
+% =========================================================
+% Section II
+% =========================================================
+
+\input{sections/02_related_work}
+
+% =========================================================
+% Section III
+% =========================================================
+
+\input{sections/03_framework}
+
+% =========================================================
+% Section IV
+% =========================================================
+
+\input{sections/04_execution_algorithm}
+
+% =========================================================
+% Section V
+% =========================================================
+
+\input{sections/05_experiments}
+
+% =========================================================
+% Section VI
+% =========================================================
+
+\input{sections/06_discussion}
+
+% =========================================================
+% Section VII
+% =========================================================
+
+\input{sections/07_conclusion}
+
+% =========================================================
+% Balance final page
+% =========================================================
+
+\balance
+
+% =========================================================
+% References
+% =========================================================
+
+\bibliographystyle{IEEEtran}
+
+\bibliography{references}
+
+% =========================================================
+% End Document
+% =========================================================
+
+\end{document}
